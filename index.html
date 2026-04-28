@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[Your Full Name] - 个人简历</title>
+    <style>
+        /* =========================================
+           全局变量与基础重置
+           ========================================= */
+        :root {
+            --bg-color: #f8fafc;        /* 整体浅灰背景 */
+            --surface-color: #ffffff;   /* 卡片纯白背景 */
+            --primary-color: #0ea5e9;   /* 活力天蓝 - 强调色 */
+            --secondary-color: #10b981; /* 翡翠绿 - 辅助强调 */
+            --text-main: #334155;       /* 主文本色 */
+            --text-muted: #64748b;      /* 辅助文本色 */
+            --border-color: #e2e8f0;    /* 边框色 */
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* =========================================
+           导航栏 (支持PC端居中，移动端横向滑动)
+           ========================================= */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto; /* 移动端防挤压，支持横滑 */
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; /* 隐藏滚动条 */
+        }
+        .nav-container::-webkit-scrollbar { display: none; }
+
+        .nav-item {
+            padding: 18px 24px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            white-space: nowrap;
+            position: relative;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .nav-item:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        /* 导航底部动态指示线 */
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 3px 3px 0 0;
+            transition: var(--transition);
+        }
+
+        .nav-item.active::after {
+            width: 60%;
+        }
+
+        /* =========================================
+           主要内容区域与视图切换
+           ========================================= */
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            min-height: 70vh;
+        }
+
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeUpIn 0.5s forwards;
+        }
+
+        @keyframes fadeUpIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+        }
+
+        /* =========================================
+           首页 / 个人简介
+           ========================================= */
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: var(--surface-color);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+        }
+
+        /* 头像优雅降级样式 */
+        .avatar-wrapper {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #e0f2fe, #dcfce7); /* 默认渐变背景 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            border: 4px solid var(--surface-color);
+            outline: 2px solid var(--border-color);
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none; /* 默认隐藏，JS加载成功后显示 */
+        }
+
+        /* 默认占位 SVG Icon */
+        .avatar-placeholder {
+            width: 50%;
+            height: 50%;
+            fill: #94a3b8;
+        }
+
+        .name {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .title {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px 25px;
+            margin-top: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .contact-item svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--secondary-color);
+        }
+
+        .summary-box {
+            background: var(--surface-color);
+            padding: 30px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           通用卡片样式 (工作、教育、荣誉)
+           ========================================= */
+        .card {
+            background: var(--surface-color);
+            padding: 25px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .card-date {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: var(--bg-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .card-location {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .card-body ul {
+            margin-top: 15px;
+            padding-left: 20px;
+            color: var(--text-muted);
+        }
+
+        .card-body li {
+            margin-bottom: 8px;
+        }
+
+        .card-body li::marker {
+            color: var(--primary-color);
+        }
+
+        /* =========================================
+           技能特长
+           ========================================= */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .skill-category {
+            background: var(--surface-color);
+            padding: 25px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .skill-cat-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            background: #f0f9ff;
+            color: #0284c7;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+            border: 1px solid #e0f2fe;
+        }
+
+        .tag:hover {
+            background: var(--primary-color);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* 特殊高亮标签 */
+        .tag.expert {
+            background: #ecfdf5;
+            color: #059669;
+            border-color: #d1fae5;
+        }
+        .tag.expert:hover {
+            background: var(--secondary-color);
+            color: #fff;
+        }
+
+        /* =========================================
+           响应式设计
+           ========================================= */
+        @media (max-width: 600px) {
+            .nav-item {
+                padding: 15px 16px;
+                font-size: 0.95rem;
+            }
+            .profile-header {
+                padding: 30px 20px;
+            }
+            .name {
+                font-size: 1.6rem;
+            }
+            .card-header {
+                flex-direction: column;
+            }
+            .card-date {
+                align-self: flex-start;
+            }
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-container" id="navContainer">
+            <div class="nav-item active" data-target="home">个人简介</div>
+            <div class="nav-item" data-target="experience">工作经历</div>
+            <div class="nav-item" data-target="education">教育背景</div>
+            <div class="nav-item" data-target="skills">技能特长</div>
+            <div class="nav-item" data-target="honors">活动与荣誉</div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="view-section active">
+            <div class="profile-header">
+                <div class="avatar-wrapper">
+                    <img id="dynamic-avatar" class="avatar-img" alt="Profile Avatar">
+                    <svg class="avatar-placeholder" id="avatar-fallback" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </div>
+                
+                <h1 class="name">[Tsai Peiyin]</h1>
+                <div class="title">Accounting Services Associate</div>
+                
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        tsaipeiyinflora@gmail.com
+                    </div>
+                    <div class="contact-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        +65 8827 2236
+                    </div>
+                    <div class="contact-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        Singapore
+                    </div>
+                    <div class="contact-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                        linkedin.com/in/flora_tsai
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h2 class="section-title">Summary</h2>
+                <p>
+                    Detail-oriented accounting professional with 1+ years of experience spanning tax compliance, financial reporting, and full-cycle accounting across Canada and China. Demonstrated ability to prepare statutory financial statements, manage full sets of accounts, and coordinate client deliverables under tight deadlines. Proficient in Sage and CaseWare with working knowledge of IFRS/SFRS frameworks. Currently pursuing MSc in Accountancy at Nanyang Technological University; committed to delivering meticulous, client-centric accounting services within a collaborative team environment.
+                </p>
+            </div>
+        </section>
+
+        <section id="experience" class="view-section">
+            <h2 class="section-title">Professional Experience</h2>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Seahonor</div>
+                        <div class="card-subtitle">Tax Consultant Intern</div>
+                        <div class="card-location">📍 Shanghai, China</div>
+                    </div>
+                    <div class="card-date">Apr 2025 - Jun 2025</div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Prepared corporate tax returns and detailed computations for 5+ jurisdictions, achieving 100% on-time filing compliance.</li>
+                        <li>Developed standardised tax working papers that improved team efficiency by 25% and reduced review errors by 15%.</li>
+                        <li>Drafted equity transfer statements for cross-border transactions exceeding RMB 5M, ensuring full compliance with PRC tax regulations.</li>
+                        <li>Executed end-to-end corporate tax compliance processes for clients in the Shanghai region, producing 20+ accurate returns and supporting computations.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Deloitte</div>
+                        <div class="card-subtitle">Project Intern</div>
+                        <div class="card-location">📍 Shanghai, China</div>
+                    </div>
+                    <div class="card-date">Feb 2025 - Apr 2025</div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Managed tax compliance engagements for Shanghai-region clients, preparing 30+ corporate income tax and VAT returns and coordinating timely multi-jurisdiction filings.</li>
+                        <li>Conducted 5+ field visits across 4 jurisdictions to analyse local tax practices and provide actionable insights that enhanced team efficiency.</li>
+                        <li>Compiled and standardised a group-wide tax accounting manual for a Fortune 500 client, improving reporting consistency and process clarity.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">SRTK Tam Kurozumi</div>
+                        <div class="card-subtitle">Junior Accountant</div>
+                        <div class="card-location">📍 Vancouver, Canada</div>
+                    </div>
+                    <div class="card-date">Jan 2024 - Dec 2024</div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Maintained full sets of accounts for 100+ clients, including general ledger entries, AP/AR coding, and reconciliations in compliance with ASPE framework.</li>
+                        <li>Compiled statutory financial statements and annual income tax returns, ensuring accuracy across assets, liabilities, equity, and pension schedules.</li>
+                        <li>Processed 200+ transactions monthly for 5+ clients alongside the bookkeeping team, strengthening end-to-end financial process knowledge.</li>
+                        <li>Managed 30+ concurrent client engagements during peak tax season, prioritising workloads to meet all regulatory filing deadlines.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Simon Fraser University</div>
+                        <div class="card-subtitle">Teaching Assistant</div>
+                        <div class="card-location">📍 Burnaby, Canada</div>
+                    </div>
+                    <div class="card-date">Sep 2023 - Dec 2023</div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Facilitated weekly office hours for 100+ students, clarifying complex accounting concepts and providing tailored academic support.</li>
+                        <li>Developed structured lesson plans and communicated syllabus requirements and assessment schedules effectively.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="education" class="view-section">
+            <h2 class="section-title">Education Background</h2>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Nanyang Technological University</div>
+                        <div class="card-subtitle">MSc in Accountancy</div>
+                        <div class="card-location">Nanyang Business School | Singapore</div>
+                    </div>
+                    <div class="card-date">Jul 2025 - Jun 2026 (Expected)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Simon Fraser University</div>
+                        <div class="card-subtitle">BBA in Accounting</div>
+                        <div class="card-location">Beedie School of Business | Canada</div>
+                    </div>
+                    <div class="card-date">Sep 2019 - Dec 2023</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="view-section">
+            <h2 class="section-title">Skills & Competencies</h2>
+            
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <div class="skill-cat-title">🧠 Core Competencies</div>
+                    <div class="tags-container">
+                        <span class="tag">Full Set of Accounts</span>
+                        <span class="tag">Tax Compliance</span>
+                        <span class="tag">Financial Analysis</span>
+                        <span class="tag">AP / AR</span>
+                        <span class="tag">General Ledger</span>
+                        <span class="tag">Client Liaison</span>
+                        <span class="tag">Deadline Management</span>
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <div class="skill-cat-title">💻 Accounting Software</div>
+                    <div class="tags-container">
+                        <span class="tag expert">Sage 300</span>
+                        <span class="tag expert">CaseWare</span>
+                        <span class="tag">Xero</span>
+                        <span class="tag">QuickBooks</span>
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <div class="skill-cat-title">📊 Reporting Standards</div>
+                    <div class="tags-container">
+                        <span class="tag">SFRS / IFRS</span>
+                        <span class="tag">ASPE</span>
+                        <span class="tag">Statutory Accounts</span>
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <div class="skill-cat-title">🌍 Languages & Tools</div>
+                    <div class="tags-container">
+                        <span class="tag expert">English (Fluent)</span>
+                        <span class="tag expert">Mandarin (Fluent)</span>
+                        <span class="tag expert">Excel (Advanced)</span>
+                        <span class="tag">Word</span>
+                        <span class="tag">PowerPoint</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="honors" class="view-section">
+            <h2 class="section-title">Extra-Curricular Activities</h2>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Chinese Students and Scholars Association</div>
+                        <div class="card-subtitle">Activity Team Leader</div>
+                    </div>
+                    <div class="card-date">Sep 2021 - Dec 2023</div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Planned and executed orientation programmes for 70+ students, developing event coordination, team communication, and leadership capabilities.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // 1. 导航栏交互与视图切换
+        const navItems = document.querySelectorAll('.nav-item');
+        const viewSections = document.querySelectorAll('.view-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // 移除所有激活状态
+                navItems.forEach(nav => nav.classList.remove('active'));
+                viewSections.forEach(sec => sec.classList.remove('active'));
+
+                // 激活当前点击的项及对应内容区
+                item.classList.add('active');
+                const targetId = item.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+
+                // 移动端点击后，将选中的标签平滑滚动到可视区域居中
+                item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                
+                // 页面滚动回顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // 2. 头像探测加载逻辑 (关键需求)
+        // 探测本地目录下是否存在不同后缀的头像文件
+        const extensions = ['png', 'jpg', 'jpeg'];
+        const avatarImg = document.getElementById('dynamic-avatar');
+        const fallbackSvg = document.getElementById('avatar-fallback');
+        let currentExtIndex = 0;
+
+        function probeAndLoadAvatar() {
+            // 如果所有格式都尝试完毕仍失败，则保留SVG占位符，结束探测
+            if (currentExtIndex >= extensions.length) {
+                return;
+            }
+
+            const format = extensions[currentExtIndex];
+            const testImg = new Image();
+            
+            // 构建测试路径 (假设与HTML同级目录)
+            const testSrc = `avatar.${format}`;
+
+            testImg.onload = function() {
+                // 加载成功：设置真实图片src，显示图片，隐藏SVG占位
+                avatarImg.src = testSrc;
+                avatarImg.style.display = 'block';
+                fallbackSvg.style.display = 'none';
+            };
+
+            testImg.onerror = function() {
+                // 加载失败：索引递增，递归尝试下一种格式
+                currentExtIndex++;
+                probeAndLoadAvatar();
+            };
+
+            // 触发加载
+            testImg.src = testSrc;
+        }
+
+        // 页面加载后启动头像探测
+        window.addEventListener('DOMContentLoaded', probeAndLoadAvatar);
+
+    </script>
+</body>
+</html>
